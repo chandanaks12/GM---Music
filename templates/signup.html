@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>GM Music — Create Account</title>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body class="auth-body">
+    <div class="auth-container">
+        <div class="auth-card">
+            <h1>GM <span>Music</span></h1>
+            <p>Join us today! Create your free account.</p>
+
+            <div id="error-msg" class="error-msg"></div>
+            <div id="success-msg" class="success-msg"></div>
+
+            <div class="form-group">
+                <label for="username">Username</label>
+                <input type="text" id="username" placeholder="Choose a username">
+            </div>
+
+            <div class="form-group">
+                <label for="password">Password</label>
+                <input type="password" id="password" placeholder="Create a password" onkeydown="if(event.key==='Enter') signup()">
+            </div>
+
+            <button class="auth-btn primary" id="signupBtn" onclick="signup()">Create Account</button>
+
+            <div class="auth-divider">
+                <span>Already have an account?</span>
+            </div>
+
+            <a href="/login" class="auth-btn secondary" style="text-decoration: none; display: block; line-height: 1.4;">Sign In instead</a>
+        </div>
+    </div>
+
+    <script>
+        async function signup() {
+            const btn = document.getElementById('signupBtn');
+            const errorDiv = document.getElementById('error-msg');
+            const successDiv = document.getElementById('success-msg');
+            const user = document.getElementById('username').value.trim();
+            const pass = document.getElementById('password').value;
+
+            errorDiv.style.display = 'none';
+            successDiv.style.display = 'none';
+
+            if (!user || !pass) {
+                errorDiv.textContent = 'Please enter both username and password.';
+                errorDiv.style.display = 'block';
+                return;
+            }
+
+            btn.disabled = true;
+            btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Creating account...';
+
+            try {
+                const res = await fetch('/api/auth', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ action: 'signup', username: user, password: pass })
+                });
+                const data = await res.json();
+
+                if (data.success) {
+                    successDiv.textContent = 'Account created! Logging you in...';
+                    successDiv.style.display = 'block';
+                    setTimeout(() => window.location.href = '/', 1000);
+                } else {
+                    errorDiv.textContent = data.error || 'Signup failed. Please try another username.';
+                    errorDiv.style.display = 'block';
+                    btn.disabled = false;
+                    btn.innerHTML = 'Create Account';
+                }
+            } catch (err) {
+                errorDiv.textContent = 'An error occurred. Please try again.';
+                errorDiv.style.display = 'block';
+                btn.disabled = false;
+                btn.innerHTML = 'Create Account';
+            }
+        }
+    </script>
+</body>
+</html>

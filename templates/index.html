@@ -1,0 +1,811 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>GM Music — Your AI Music Companion</title>
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body>
+<div class="app-wrapper">
+
+  <!-- SIDEBAR -->
+  <aside class="sidebar">
+    <div class="logo">
+      <div class="logo-icon"><i class="fa-solid fa-music"></i></div>
+      <span class="logo-text">GM <span>Music</span></span>
+    </div>
+
+    <div class="sidebar-section">
+      <div class="nav-menu">
+        <button class="nav-btn active" id="nav-home" onclick="showTab('home')">
+          <span class="nav-indicator"></span>
+          <i class="fa-solid fa-house"></i> Dashboard
+        </button>
+        <button class="nav-btn" id="nav-chat" onclick="showTab('chat')">
+          <i class="fa-solid fa-robot"></i> Arena AI
+          <span class="badge">AI</span>
+        </button>
+        <button class="nav-btn" id="nav-browse" onclick="showTab('browse')">
+          <i class="fa-solid fa-compass"></i> Browse
+        </button>
+        <button class="nav-btn" id="nav-playlist" onclick="showTab('playlist')">
+          <i class="fa-solid fa-list-music"></i> My Playlist
+        </button>
+        <button class="nav-btn" id="nav-downloads" onclick="showTab('downloads'); loadDownloadsTab();">
+          <i class="fa-solid fa-cloud-arrow-down"></i> Downloads
+        </button>
+        <button class="nav-btn" id="nav-karaoke" onclick="showTab('karaoke')">
+          <i class="fa-solid fa-microphone-lines"></i> Karaoke Studio
+        </button>
+      </div>
+    </div>
+
+    <div class="sidebar-section" style="flex:1;">
+      <div class="section-header">
+        <span class="section-label">Playlists</span>
+        <button class="add-playlist-btn" onclick="createPlaylist()" title="New Playlist"><i class="fa-solid fa-plus"></i></button>
+      </div>
+      <div class="nav-menu" id="playlist-nav"></div>
+    </div>
+
+    <div class="sidebar-footer">
+      <a href="/logout" class="logout-btn"><i class="fa-solid fa-right-from-bracket"></i> Sign Out</a>
+    </div>
+  </aside>
+
+  <!-- MAIN -->
+  <div class="main-content">
+
+    <!-- HOME TAB -->
+    <div class="tab-view" id="tab-home">
+      <div class="tab-header">
+        <h1>Good vibes, <span style="color:var(--accent)">{{ username }}</span> 👋</h1>
+        <p>What kind of music fits your mood today?</p>
+      </div>
+      <div class="dashboard-content">
+        <div class="artist-spotlight">
+          <div style="width:120px;height:120px;border-radius:50%;background:var(--grad);display:flex;align-items:center;justify-content:center;font-size:3rem;color:white;flex-shrink:0;">🎵</div>
+          <div class="spotlight-info">
+            <h2 style="font-size:2rem;color:var(--accent2);">Discover Your Sound</h2>
+            <p>Tell Arena AI how you're feeling and get a personalized playlist instantly. Browse thousands of tracks across moods and languages.</p>
+            <div class="spotlight-stats">
+              <div class="stat-item"><span class="stat-val">700+</span><span class="stat-lbl">Tracks</span></div>
+              <div class="stat-item"><span class="stat-val">6</span><span class="stat-lbl">Moods</span></div>
+              <div class="stat-item"><span class="stat-val">AI</span><span class="stat-lbl">Powered</span></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="dashboard-grid">
+          <div class="dash-section">
+            <h3><i class="fa-solid fa-fire" style="color:var(--accent)"></i> Quick Moods</h3>
+            <div class="artist-bubbles">
+              <div class="artist-bubble" onclick="quickMood('happy')">😊 Happy</div>
+              <div class="artist-bubble" onclick="quickMood('sad')">😢 Sad</div>
+              <div class="artist-bubble" onclick="quickMood('calm')">😌 Calm</div>
+              <div class="artist-bubble" onclick="quickMood('energetic')">⚡ Energetic</div>
+              <div class="artist-bubble" onclick="quickMood('devotional')">🙏 Devotional</div>
+              <div class="artist-bubble" onclick="quickMood('patriotic')">🇮🇳 Patriotic</div>
+            </div>
+          </div>
+          <div class="dash-section">
+            <h3><i class="fa-solid fa-lightbulb" style="color:var(--accent)"></i> Try Asking Arena</h3>
+            <div class="suggestion-cards">
+              <div class="suggest-card" onclick="sendSuggestion('I need some chill music to relax')">
+                <div class="suggest-icon"><i class="fa-solid fa-moon"></i></div>
+                <div class="suggest-info"><b>Chill & Relax</b><span>Calm evening vibes</span></div>
+              </div>
+              <div class="suggest-card" onclick="sendSuggestion('Play something energetic for my workout')">
+                <div class="suggest-icon"><i class="fa-solid fa-dumbbell"></i></div>
+                <div class="suggest-info"><b>Workout Beats</b><span>High energy tracks</span></div>
+              </div>
+              <div class="suggest-card" onclick="sendSuggestion('I am feeling sad and lonely')">
+                <div class="suggest-icon"><i class="fa-solid fa-heart-crack"></i></div>
+                <div class="suggest-info"><b>Heartfelt</b><span>Songs for the soul</span></div>
+              </div>
+              <div class="suggest-card" onclick="sendSuggestion('Play some happy bollywood songs')">
+                <div class="suggest-icon"><i class="fa-solid fa-star"></i></div>
+                <div class="suggest-info"><b>Bollywood Hits</b><span>Happy Hindi tunes</span></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- CHAT TAB -->
+    <div class="tab-view" id="tab-chat" style="display:none;">
+      <div class="tab-header">
+        <h1><i class="fa-solid fa-robot" style="color:var(--accent)"></i> Arena AI</h1>
+        <p>Your personal mood-based music companion</p>
+      </div>
+      <div class="chat-container" id="chat-container">
+        <div class="message ai-message">
+          <div class="msg-avatar ai-avatar"><i class="fa-solid fa-robot"></i></div>
+          <div>
+            <div class="msg-bubble">Hey! I'm <b>Arena</b>, your AI music companion. Tell me how you're feeling and I'll find the perfect tracks for you! 🎵</div>
+            <div class="msg-time">just now</div>
+          </div>
+        </div>
+      </div>
+      
+      <!-- CHAT INPUT (Pinned to bottom of chat tab) -->
+      <div class="global-chat-input" style="position: sticky; bottom: 20px; margin-top: auto; padding: 20px 40px; z-index: 10; background: var(--bg-color);">
+        <div class="chat-input-wrapper">
+          <input type="text" id="global-chat-input" placeholder="Tell Arena how you're feeling..." onkeydown="if(event.key==='Enter') sendMessage()">
+          <button class="mic-btn" onclick="startVoiceSearch('global-chat-input', this)" title="Voice Search"><i class="fa-solid fa-microphone"></i></button>
+          <button class="send-btn" onclick="sendMessage()"><i class="fa-solid fa-paper-plane"></i></button>
+        </div>
+      </div>
+    </div>
+
+    <!-- BROWSE TAB -->
+    <div class="tab-view" id="tab-browse" style="display:none;">
+      <div class="tab-header">
+        <div class="browse-title-row">
+          <div>
+            <h1>Browse Songs</h1>
+            <p>Explore our full library</p>
+          </div>
+          <div class="browse-search-bar">
+            <input type="text" id="browse-search" placeholder="Search songs or artists..." onkeydown="if(event.key==='Enter') loadBrowse(1)">
+            <button class="mic-btn" onclick="startVoiceSearch('browse-search', this)" title="Voice Search"><i class="fa-solid fa-microphone"></i></button>
+            <button class="search-icon-btn" aria-label="Search" onclick="loadBrowse(1)"><i class="fa-solid fa-search"></i></button>
+          </div>
+        </div>
+      </div>
+      <div class="browse-filters" style="display:flex;flex-direction:column;">
+        <div style="display:flex;gap:40px;flex-wrap:wrap;">
+          <div class="filter-group">
+            <label class="section-label">Mood</label>
+            <div class="filter-chips" style="display:flex;flex-wrap:wrap;">
+              <button class="filter-chip active" onclick="setFilter('mood','',this)">All</button>
+              <button class="filter-chip" onclick="setFilter('mood','happy',this)">😊 Happy</button>
+              <button class="filter-chip" onclick="setFilter('mood','sad',this)">😢 Sad</button>
+              <button class="filter-chip" onclick="setFilter('mood','calm',this)">😌 Calm</button>
+              <button class="filter-chip" onclick="setFilter('mood','energetic',this)">⚡ Energy</button>
+              <button class="filter-chip" onclick="setFilter('mood','devotional',this)">🙏 Devotional</button>
+              <button class="filter-chip" onclick="setFilter('mood','patriotic',this)">🇮🇳 Patriotic</button>
+            </div>
+          </div>
+          <div class="filter-group">
+            <label class="section-label">Language</label>
+            <div class="filter-chips" style="display:flex;flex-wrap:wrap;">
+              <button class="filter-chip active" onclick="setFilter('lang','',this)">All</button>
+              <button class="filter-chip" onclick="setFilter('lang','hindi',this)">Hindi</button>
+              <button class="filter-chip" onclick="setFilter('lang','english',this)">English</button>
+              <button class="filter-chip" onclick="setFilter('lang','telugu',this)">Telugu</button>
+              <button class="filter-chip" onclick="setFilter('lang','tamil',this)">Tamil</button>
+              <button class="filter-chip" onclick="setFilter('lang','kannada',this)">Kannada</button>
+              <button class="filter-chip" onclick="setFilter('lang','malayalam',this)">Malayalam</button>
+              <button class="filter-chip" onclick="setFilter('lang','spanish',this)">Spanish</button>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="browse-songs-grid" id="browse-grid">
+        <div class="loading-state"><i class="fa-solid fa-spinner fa-spin"></i><span>Loading songs...</span></div>
+      </div>
+      <div style="display:flex;justify-content:center;gap:10px;padding:20px 60px 40px;" id="browse-pagination"></div>
+    </div>
+
+    <!-- DOWNLOADS TAB -->
+    <div class="tab-view" id="tab-downloads" style="display:none;">
+      <div class="tab-header">
+        <h1><i class="fa-solid fa-cloud-arrow-down" style="color:var(--accent)"></i> Downloads</h1>
+        <p>Your offline saved tracks</p>
+      </div>
+      <div class="chat-songs-grid" id="downloads-grid" style="padding-top:20px;"></div>
+    </div>
+
+    <!-- PLAYLIST TAB -->
+    <div class="tab-view" id="tab-playlist" style="display:none;flex-direction:column;">
+      <div class="playlist-header">
+        <div class="playlist-title-row">
+          <h1 id="pl-title" style="font-size:1.8rem;color:var(--accent2);">My Playlist</h1>
+          <div class="playlist-actions">
+            <button class="action-btn" onclick="renameCurrentPlaylist()"><i class="fa-solid fa-pen"></i> Rename</button>
+            <button class="action-btn danger" onclick="clearPlaylist()"><i class="fa-solid fa-trash"></i> Clear</button>
+          </div>
+        </div>
+      </div>
+      <div class="playlist-info-bar">
+        <span><i class="fa-solid fa-music"></i> <span id="pl-count">0</span> songs</span>
+      </div>
+      <div class="playlist-container">
+        <ul class="playlist-list" id="playlist-list"></ul>
+      </div>
+    </div> <!-- end tab-playlist -->
+    
+    <!-- KARAOKE TAB -->
+    <div class="tab-view" id="tab-karaoke" style="display:none; padding:40px 60px;">
+      <div class="tab-header" style="padding:0 0 30px 0;">
+        <h1><i class="fa-solid fa-microphone-lines" style="color:var(--accent)"></i> Karaoke Studio</h1>
+        <p>Sing along to your favorite tracks</p>
+      </div>
+      
+      <div style="display:grid; grid-template-columns:1fr 1fr; gap:40px;">
+        <!-- Left: Karaoke Player -->
+        <div class="karaoke-player-card" style="background:var(--surface); border:1px solid var(--border); border-radius:24px; padding:30px; text-align:center;">
+          <img id="k-cover" src="https://via.placeholder.com/200x200/151520/fff?text=🎵" style="width:200px; height:200px; border-radius:20px; margin-bottom:20px; object-fit:cover;">
+          <h2 id="k-title" style="color:var(--accent2); margin-bottom:10px;">Select a song to play</h2>
+          <p id="k-status" style="color:var(--muted); margin-bottom:20px;">Play a song from Browse to search for its Karaoke version!</p>
+          
+          <audio id="k-audio" controls style="width:100%; display:none; outline:none;"></audio>
+        </div>
+        
+        <!-- Right: Singer Info -->
+        <div class="singer-info-card" id="k-singer-card" style="background:var(--surface); border:1px solid var(--border); border-radius:24px; padding:30px;">
+          <h3 style="color:var(--accent); margin-bottom:15px;"><i class="fa-solid fa-circle-info"></i> About the Artist</h3>
+          <h2 id="k-artist-name" style="margin-bottom:10px;">Unknown Artist</h2>
+          <p id="k-artist-bio" style="color:var(--muted); line-height:1.6;">Artist biography, tour dates, and extra details will appear here when a song is playing.</p>
+        </div>
+      </div>
+    </div>
+
+  </div><!-- end main-content -->
+</div><!-- end app-wrapper -->
+
+<!-- NOW PLAYING BAR -->
+<div class="now-playing-bar" id="now-playing-bar" style="display:none;">
+  <div class="np-info">
+    <img id="np-cover" src="" alt="cover">
+    <div class="np-text">
+      <div class="np-title" id="np-title">—</div>
+      <div class="np-artist" id="np-artist">—</div>
+    </div>
+  </div>
+  <div class="np-controls">
+    <div style="display:flex;gap:10px;align-items:center;">
+      <button class="np-icon-btn" aria-label="Stop playback" onclick="stopNowPlaying()"><i class="fa-solid fa-xmark"></i></button>
+    </div>
+    <div class="np-progress-container">
+      <div class="np-progress" id="np-progress"></div>
+    </div>
+  </div>
+  <div class="np-details-toggle" onclick="toggleNpCard()">
+    <i class="fa-solid fa-info-circle"></i> Details
+  </div>
+  <div class="np-info-card" id="np-info-card">
+    <h4 id="np-card-title">—</h4>
+    <div class="detail-item"><strong>Artist</strong><span id="np-card-artist">—</span></div>
+    <div class="detail-item"><strong>Mood</strong><span id="np-card-mood">—</span></div>
+    <div class="detail-item"><strong>Language</strong><span id="np-card-lang">—</span></div>
+  </div>
+</div>
+
+<!-- RENAME MODAL -->
+<div class="modal-overlay" id="rename-modal">
+  <div class="modal-card">
+    <h3><i class="fa-solid fa-pen"></i> Rename Playlist</h3>
+    <input type="text" id="rename-input" placeholder="New playlist name...">
+    <div class="modal-actions">
+      <button class="modal-btn cancel" onclick="closeModal()">Cancel</button>
+      <button class="modal-btn confirm" onclick="confirmRename()">Save</button>
+    </div>
+  </div>
+</div>
+
+<!-- TOAST -->
+<div class="toast" id="toast"></div>
+
+<!-- HIDDEN AUDIO -->
+<audio id="main-audio" style="display:none;"></audio>
+
+<style>
+.filter-chip {
+  padding: 8px 18px;
+  border-radius: 20px;
+  border: 1px solid var(--border);
+  background: var(--surface);
+  color: var(--muted);
+  cursor: pointer;
+  font-family: 'Outfit', sans-serif;
+  font-size: 0.9rem;
+  font-weight: 600;
+  transition: 0.2s;
+  margin: 4px;
+}
+.filter-chip.active, .filter-chip:hover {
+  background: var(--accent);
+  color: white;
+  border-color: var(--accent);
+}
+</style>
+
+<script>
+// ===== State =====
+let currentTab = 'home';
+let browseFilters = { mood: '', lang: '', page: 1 };
+let currentPlaylistId = null;
+let currentPlaylistName = 'My Playlist';
+let nowPlayingData = null;
+let progressTimer = null;
+
+// ===== Tab Navigation =====
+function showTab(tab) {
+  ['home','chat','browse','playlist','downloads','karaoke'].forEach(t => {
+    document.getElementById('tab-' + t).style.display = 'none';
+    if(document.getElementById('nav-' + t)) document.getElementById('nav-' + t).classList.remove('active');
+  });
+  document.getElementById('tab-' + tab).style.display = 'flex';
+  document.getElementById('nav-' + tab).classList.add('active');
+  currentTab = tab;
+  if (tab === 'browse') loadBrowse(1);
+  if (tab === 'playlist') loadPlaylist();
+}
+
+// ===== CHAT =====
+async function sendMessage() {
+  const input = document.getElementById('global-chat-input');
+  const msg = input.value.trim();
+  if (!msg) return;
+  input.value = '';
+  showTab('chat');
+  appendMessage('user', msg);
+  appendTyping();
+  try {
+    const res = await fetch('/api/chat', {
+      method: 'POST',
+      headers: {'Content-Type': 'application/json'},
+      body: JSON.stringify({message: msg})
+    });
+    const data = await res.json();
+    removeTyping();
+    appendMessage('ai', data.response, data.songs || []);
+  } catch(e) {
+    removeTyping();
+    appendMessage('ai', 'Oops, something went wrong. Try again!');
+  }
+}
+
+function appendMessage(role, text, songs=[]) {
+  const container = document.getElementById('chat-container');
+  const isAI = role === 'ai';
+  const time = new Date().toLocaleTimeString([], {hour:'2-digit', minute:'2-digit'});
+  let html = `<div class="message ${isAI ? 'ai-message' : 'user-message'}">
+    <div class="msg-avatar ${isAI ? 'ai-avatar' : 'user-avatar'}">
+      <i class="fa-solid fa-${isAI ? 'robot' : 'user'}"></i>
+    </div>
+    <div>
+      <div class="msg-bubble">${text.replace(/\*\*(.*?)\*\*/g, '<b>$1</b>')}</div>`;
+  if (songs.length) {
+    html += `<div class="chat-songs-grid">` + songs.map(s => songCardHTML(s)).join('') + `</div>`;
+  }
+  html += `<div class="msg-time">${time}</div></div></div>`;
+  container.insertAdjacentHTML('beforeend', html);
+  container.scrollTop = container.scrollHeight;
+}
+
+function appendTyping() {
+  const container = document.getElementById('chat-container');
+  container.insertAdjacentHTML('beforeend', `<div class="message ai-message" id="typing-indicator">
+    <div class="msg-avatar ai-avatar"><i class="fa-solid fa-robot"></i></div>
+    <div class="msg-bubble" style="opacity:0.6;">Arena is thinking<span class="dots">...</span></div>
+  </div>`);
+  container.scrollTop = container.scrollHeight;
+}
+
+function removeTyping() {
+  const t = document.getElementById('typing-indicator');
+  if (t) t.remove();
+}
+
+function quickMood(mood) {
+  document.getElementById('global-chat-input').value = `I am feeling ${mood}`;
+  sendMessage();
+}
+
+function sendSuggestion(text) {
+  document.getElementById('global-chat-input').value = text;
+  sendMessage();
+}
+
+// ===== SONG CARD =====
+function songCardHTML(s, isLocal=false) {
+  const cover = s.cover_url || 'https://via.placeholder.com/65x65/151520/ffffff?text=🎵';
+  const safeJson = encodeURIComponent(JSON.stringify(s));
+  
+  const actionBtns = isLocal ? `
+      <div class="card-btns" style="margin-left:auto;">
+        <button class="pl-remove-btn" aria-label="Remove Download" onclick="removeDownload('${s._id || s.song}')"><i class="fa-solid fa-trash"></i></button>
+      </div>` : `
+      <div class="card-btns" style="margin-left:auto;">
+        <button class="add-btn" aria-label="Add to Playlist" onclick="addToPlaylist(decodeAndParse('${safeJson}'))" title="Add to playlist"><i class="fa-solid fa-heart"></i></button>
+        ${s.audio_url ? `<a class="action-icon-btn download-btn" aria-label="Download Song" href="${s.audio_url}" download title="Download" onclick="markDownloaded('${safeJson}')"><i class="fa-solid fa-download"></i></a>` : ''}
+      </div>`;
+
+  return `<div class="chat-song-card">
+    <div class="song-card-header">
+      <img class="song-thumb" src="${cover}" onerror="this.src='https://via.placeholder.com/65x65/151520/ffffff?text=♪'">
+      <div class="song-meta">
+        <div class="s-title">${s.song}</div>
+        <div class="s-artist">${s.artist}</div>
+        <div class="s-tags">
+          ${s.mood ? `<span class="s-tag-pill">${s.mood}</span>` : ''}
+          ${s.language ? `<span class="s-tag-pill">${s.language}</span>` : ''}
+          ${isLocal ? `<span class="s-tag-pill" style="background:var(--success);color:white;">Offline</span>` : ''}
+        </div>
+      </div>
+    </div>
+    <div class="song-actions-row">
+      ${s.audio_url
+        ? `<button class="play-btn" onclick="playSong('${s.audio_url}', '${safeJson}', this)">
+             <i class="fa-solid fa-play"></i>
+           </button>
+           <span class="play-time" style="font-size:0.8rem;color:var(--muted);min-width:55px;">0:00 / 0:30</span>`
+        : '<span style="font-size:0.8rem;color:var(--muted);">No preview</span>'}
+      ${actionBtns}
+    </div>
+  </div>`;
+}
+
+// ===== DOWNLOADS TAB =====
+async function markDownloaded(safeJson) {
+  const song = JSON.parse(decodeURIComponent(safeJson));
+  try {
+    await fetch('/api/downloads/add', {
+      method: 'POST',
+      headers: {'Content-Type': 'application/json'},
+      body: JSON.stringify({song})
+    });
+    showToast('💾 Saved to Offline Library!');
+  } catch (err) {
+    console.error(err);
+  }
+}
+
+async function loadDownloadsTab() {
+  const grid = document.getElementById('downloads-grid');
+  grid.innerHTML = '<div class="empty-state" style="grid-column:1/-1;"><i class="fa-solid fa-circle-notch fa-spin"></i><p>Loading offline tracks...</p></div>';
+  
+  try {
+    const res = await fetch('/api/downloads');
+    const downloads = await res.json();
+    if (!downloads.length) {
+      grid.innerHTML = '<div class="empty-state" style="grid-column:1/-1;"><i class="fa-solid fa-cloud-arrow-down"></i><p>No offline songs yet</p><span>Click the download icon on any song to save it here.</span></div>';
+      return;
+    }
+    grid.innerHTML = downloads.map(s => songCardHTML(s, true)).reverse().join('');
+  } catch(err) {
+    grid.innerHTML = '<div class="empty-state" style="grid-column:1/-1;"><p>Error loading downloads</p></div>';
+  }
+}
+
+async function removeDownload(idOrName) {
+  try {
+    await fetch('/api/downloads/remove/' + idOrName, {method: 'DELETE'});
+    loadDownloadsTab();
+    showToast('🗑️ Removed from Offline Library');
+  } catch (err) {
+    console.error(err);
+  }
+}
+
+// ===== BROWSE =====
+function setFilter(type, val, el) {
+  if (type === 'mood') {
+    browseFilters.mood = val;
+    document.querySelectorAll('.filter-group:nth-child(1) .filter-chip').forEach(c => c.classList.remove('active'));
+  } else {
+    browseFilters.lang = val;
+    document.querySelectorAll('.filter-group:nth-child(2) .filter-chip').forEach(c => c.classList.remove('active'));
+  }
+  el.classList.add('active');
+  loadBrowse(1);
+}
+
+async function loadBrowse(page) {
+  browseFilters.page = page;
+  const search = document.getElementById('browse-search')?.value || '';
+  const grid = document.getElementById('browse-grid');
+  grid.innerHTML = '<div class="loading-state"><i class="fa-solid fa-spinner fa-spin"></i><span>Loading...</span></div>';
+  const params = new URLSearchParams({ page, mood: browseFilters.mood, language: browseFilters.lang, search });
+  const res = await fetch('/api/browse?' + params);
+  const data = await res.json();
+  if (!data.songs.length) {
+    grid.innerHTML = '<div class="empty-state"><i class="fa-solid fa-music-slash"></i><p>No songs found</p><span>Try a different filter</span></div>';
+    return;
+  }
+  grid.innerHTML = data.songs.map(s => songCardHTML(s)).join('');
+  const pag = document.getElementById('browse-pagination');
+  pag.innerHTML = '';
+  for (let i = 1; i <= data.pages; i++) {
+    pag.innerHTML += `<button class="filter-chip ${i===page?'active':''}" onclick="loadBrowse(${i})">${i}</button>`;
+  }
+}
+
+// ===== PLAYLIST =====
+async function loadPlaylists() {
+  const res = await fetch('/api/playlists');
+  const lists = await res.json();
+  const nav = document.getElementById('playlist-nav');
+  nav.innerHTML = '';
+  if (!lists.length) return;
+  lists.forEach((pl, i) => {
+    nav.innerHTML += `<button class="nav-btn ${i===0?'active':''}" onclick="selectPlaylist('${pl._id}','${pl.name.replace(/'/g,"\\'")}',this)">
+      <i class="fa-solid fa-list"></i> ${pl.name}
+    </button>`;
+  });
+  if (lists.length && !currentPlaylistId) {
+    currentPlaylistId = lists[0]._id;
+    currentPlaylistName = lists[0].name;
+  }
+}
+
+function selectPlaylist(id, name, el) {
+  currentPlaylistId = id;
+  currentPlaylistName = name;
+  document.querySelectorAll('#playlist-nav .nav-btn').forEach(b => b.classList.remove('active'));
+  el.classList.add('active');
+  showTab('playlist');
+}
+
+async function loadPlaylist() {
+  if (!currentPlaylistId) {
+    await loadPlaylists();
+    if (!currentPlaylistId) return;
+  }
+  document.getElementById('pl-title').textContent = currentPlaylistName;
+  const res = await fetch('/api/playlist/' + currentPlaylistId);
+  const items = await res.json();
+  document.getElementById('pl-count').textContent = items.length;
+  const list = document.getElementById('playlist-list');
+  if (!items.length) {
+    list.innerHTML = '<div class="empty-state" style="padding:60px 20px;"><i class="fa-solid fa-music"></i><p>Empty playlist</p><span>Add songs from Browse or Chat</span></div>';
+    return;
+  }
+  list.innerHTML = items.map((s, i) => {
+    const safeJson = encodeURIComponent(JSON.stringify(s));
+    return `<li class="playlist-item">
+      <span class="pl-num">${i+1}</span>
+      <img class="pl-thumb" src="${s.cover_url || 'https://via.placeholder.com/50x50/8d6e63/fff?text=♪'}" onerror="this.src='https://via.placeholder.com/50x50/8d6e63/fff?text=♪'">
+      <div class="pl-info">
+        <div class="pl-title">${s.song}</div>
+        <div class="pl-artist">${s.artist}</div>
+      </div>
+      ${s.audio_url
+        ? `<button class="play-btn" onclick="playSong('${s.audio_url}','${safeJson}',this)">
+             <i class="fa-solid fa-play"></i>
+           </button>`
+        : ''}
+      <div class="pl-actions">
+        ${s.audio_url ? `<a class="action-icon-btn download-btn" aria-label="Download Song" href="${s.audio_url}" download title="Download"><i class="fa-solid fa-download"></i></a>` : ''}
+        <button class="pl-remove-btn" aria-label="Remove from playlist" onclick="removeSong('${s._id}')"><i class="fa-solid fa-trash"></i></button>
+      </div>
+    </li>`;
+  }).join('');
+}
+
+async function addToPlaylist(song) {
+  if (!currentPlaylistId) await loadPlaylists();
+  const res = await fetch('/api/playlist/add', {
+    method: 'POST',
+    headers: {'Content-Type':'application/json'},
+    body: JSON.stringify({song, playlist_id: currentPlaylistId})
+  });
+  const data = await res.json();
+  showToast(data.error ? '⚠️ ' + data.error : '❤️ Added to playlist!', data.error ? 'warn' : '');
+}
+
+async function removeSong(id) {
+  await fetch('/api/playlist/remove/' + id, {method:'DELETE'});
+  loadPlaylist();
+  showToast('🗑️ Removed from playlist');
+}
+
+async function clearPlaylist() {
+  if (!confirm('Clear the entire playlist?')) return;
+  const res = await fetch('/api/playlist/' + currentPlaylistId);
+  const items = await res.json();
+  await Promise.all(items.map(i => fetch('/api/playlist/remove/' + i._id, {method:'DELETE'})));
+  loadPlaylist();
+  showToast('🗑️ Playlist cleared');
+}
+
+async function createPlaylist() {
+  const name = prompt('Playlist name:');
+  if (!name) return;
+  const res = await fetch('/api/playlists/create', {
+    method: 'POST',
+    headers: {'Content-Type':'application/json'},
+    body: JSON.stringify({name})
+  });
+  const data = await res.json();
+  currentPlaylistId = data.id;
+  currentPlaylistName = data.name;
+  loadPlaylists();
+  showToast('✅ Playlist "' + name + '" created!');
+}
+
+function renameCurrentPlaylist() {
+  document.getElementById('rename-input').value = currentPlaylistName;
+  document.getElementById('rename-modal').classList.add('show');
+}
+
+async function confirmRename() {
+  const name = document.getElementById('rename-input').value.trim();
+  if (!name) return;
+  await fetch('/api/playlist/rename', {
+    method: 'POST',
+    headers: {'Content-Type':'application/json'},
+    body: JSON.stringify({playlist_id: currentPlaylistId, name})
+  });
+  currentPlaylistName = name;
+  document.getElementById('pl-title').textContent = name;
+  closeModal();
+  loadPlaylists();
+  showToast('✅ Renamed to "' + name + '"');
+}
+
+function closeModal() {
+  document.getElementById('rename-modal').classList.remove('show');
+}
+
+// ===== NOW PLAYING =====
+function setNowPlaying(song) {
+  nowPlayingData = song;
+  const bar = document.getElementById('now-playing-bar');
+  bar.style.display = 'flex';
+  
+  document.getElementById('np-cover').src = song.cover_url || 'https://via.placeholder.com/60x60/8d6e63/fff?text=♪';
+  document.getElementById('np-title').textContent = song.song || '—';
+  document.getElementById('np-artist').textContent = song.artist || '—';
+  
+  document.getElementById('np-card-title').textContent = song.song || '—';
+  document.getElementById('np-card-artist').textContent = song.artist || '—';
+  document.getElementById('np-card-mood').textContent = song.mood || '—';
+  document.getElementById('np-card-lang').textContent = song.language || '—';
+  
+  fetchKaraokeVersion(song);
+}
+
+async function fetchKaraokeVersion(song) {
+  document.getElementById('k-cover').src = song.cover_url || 'https://via.placeholder.com/200x200/151520/fff?text=🎵';
+  document.getElementById('k-title').textContent = "Searching for Karaoke...";
+  document.getElementById('k-status').textContent = `Looking for ${song.song} karaoke on iTunes...`;
+  document.getElementById('k-audio').style.display = 'none';
+  document.getElementById('k-audio').src = '';
+  document.getElementById('k-artist-name').textContent = song.artist || 'Unknown Artist';
+  document.getElementById('k-artist-bio').textContent = `Enjoying "${song.song}"? Sing along with the karaoke version to the left!`;
+
+  try {
+    const res = await fetch('/api/karaoke/search?q=' + encodeURIComponent(song.song + ' ' + song.artist));
+    const data = await res.json();
+    if (data.found && data.audio_url) {
+      document.getElementById('k-title').textContent = data.track_name || (song.song + " Karaoke");
+      document.getElementById('k-status').textContent = "Karaoke version found! Ready to sing.";
+      document.getElementById('k-audio').src = data.audio_url;
+      document.getElementById('k-audio').style.display = 'block';
+    } else {
+      document.getElementById('k-title').textContent = "No Karaoke Found";
+      document.getElementById('k-status').textContent = "We couldn't find a karaoke version for this specific song.";
+    }
+  } catch(e) {
+    document.getElementById('k-title').textContent = "Search Failed";
+    document.getElementById('k-status').textContent = "Unable to fetch karaoke data at this time.";
+  }
+}
+
+// ===== SHARED AUDIO ENGINE =====
+// ONE audio element for all playback — only one song plays at a time
+const _sharedAudio = document.getElementById('main-audio');
+let _activeBtn = null;
+
+function decodeAndParse(encoded) {
+  return JSON.parse(decodeURIComponent(encoded));
+}
+
+function playSong(url, encodedSong, btn) {
+  const song = decodeAndParse(encodedSong);
+
+  // Same song clicked again → toggle pause
+  if (_sharedAudio.src === url || _sharedAudio.src.endsWith(url)) {
+    if (!_sharedAudio.paused) {
+      _sharedAudio.pause();
+      if (_activeBtn) _activeBtn.innerHTML = '<i class="fa-solid fa-play"></i>';
+      _activeBtn = null;
+      return;
+    }
+  }
+
+  // Reset previous active button
+  if (_activeBtn) _activeBtn.innerHTML = '<i class="fa-solid fa-play"></i>';
+
+  // Load and play the new song
+  _sharedAudio.src = url;
+  _sharedAudio.currentTime = 0;
+  _sharedAudio.play();
+
+  // Show pause icon on this button
+  btn.innerHTML = '<i class="fa-solid fa-pause"></i>';
+  _activeBtn = btn;
+
+  // Update time on the card
+  _sharedAudio.ontimeupdate = function() {
+    const timeEl = btn.nextElementSibling;
+    if (timeEl && timeEl.classList.contains('play-time')) {
+      const cur = Math.floor(_sharedAudio.currentTime);
+      const dur = Math.floor(_sharedAudio.duration) || 30;
+      const fmt = s => `${Math.floor(s/60)}:${String(s%60).padStart(2,'0')}`;
+      timeEl.textContent = `${fmt(cur)} / ${fmt(dur)}`;
+    }
+  };
+
+  // Reset button when song ends
+  _sharedAudio.onended = function() {
+    btn.innerHTML = '<i class="fa-solid fa-play"></i>';
+    _activeBtn = null;
+  };
+
+  setNowPlaying(song);
+}
+
+function stopNowPlaying() {
+  _sharedAudio.pause();
+  _sharedAudio.currentTime = 0;
+  if (_activeBtn) { _activeBtn.innerHTML = '<i class="fa-solid fa-play"></i>'; _activeBtn = null; }
+  document.getElementById('now-playing-bar').style.display = 'none';
+  document.getElementById('np-progress').style.width = '0%';
+}
+
+// ===== TOAST =====
+function showToast(msg, type='') {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.className = 'toast show' + (type ? ' ' + type : '');
+  setTimeout(() => t.className = 'toast', 3000);
+}
+
+// ===== VOICE SEARCH =====
+function startVoiceSearch(inputId, btn) {
+  const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+  if (!SpeechRecognition) {
+    showToast('Voice search is not supported in your browser.', 'warn');
+    return;
+  }
+  
+  const recognition = new SpeechRecognition();
+  recognition.lang = 'en-US';
+  recognition.interimResults = false;
+  recognition.maxAlternatives = 1;
+
+  btn.classList.add('recording');
+
+  recognition.onresult = (event) => {
+    const transcript = event.results[0][0].transcript;
+    document.getElementById(inputId).value = transcript;
+    if (inputId === 'global-chat-input') {
+      sendMessage();
+    } else if (inputId === 'browse-search') {
+      loadBrowse(1);
+    }
+  };
+
+  recognition.onspeechend = () => {
+    recognition.stop();
+  };
+
+  recognition.onend = () => {
+    btn.classList.remove('recording');
+  };
+
+  recognition.onerror = (event) => {
+    btn.classList.remove('recording');
+    showToast('Voice search error: ' + event.error, 'warn');
+  };
+
+  recognition.start();
+}
+
+// ===== INIT =====
+window.onload = () => {
+  loadPlaylists();
+};
+
+</script>
+</body>
+</html>
